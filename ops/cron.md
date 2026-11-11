@@ -4453,3 +4453,47 @@ Note: no 2026-11-09 log entry exists in this file even though the 18:00 run
 on that date produced data (series point `1.0939`, scraper_log.json written
 2026-11-09 18:15 SGT). That run never wrote its log — worth checking whether
 the 18:00 automations are completing their reporting step.
+
+## Run log — 2026-11-11 12:00 SGT
+
+Exit 0. 125 new messages across 14 channels. Composite `1.1083`
+(1.1104 → 1.1083, `-0.0021` / `-0.19%` 1d; 7d `+0.35%`, 30d `+3.74%`,
+90d `+3.10%`). Pre-owned `1.0410`, NEW `1.4271`, NEW-PO spread `+0.3861`.
+Led down by Tudor, Parmigiani Fleurier, Hublot; Omega, Panerai, Cartier
+pulling the other way. 24 brands in today's window, 43/58 baselined,
+`days_since_fresh=0`.
+
+Export: 2,305 listings out (2,019 priced), dropped 18,713 — 18,447 expired,
+266 sold, 0 dead links. 20,670 reposts collapsed (68.7%), 9,425 unique
+watches. Link-check sampled 300/2,305. Sold tracer 266, all via reply link,
+median 3d to sell. Signals: 3,873 confirmed sales (median 5d), 2,463 price
+cuts (median -2.15%), inventory 217.6% deeper than it looks. References: 361
+published (166 full confidence), 181 too thin, 25 brands. 217 price outliers
+flagged, kept in index.
+
+Anomalies (2 lines, verbatim):
+- 5 published listing(s) have no resolved brand (a classified watch should
+  always resolve one — check parser/brands.py coverage). Example: '[New Old
+  Stock] Oct 2024 Singer Reimagined Track 1 Bold Edition Strap SR006 Blac'
+  (Same Singer Reimagined NOS listing as 2026-11-10; Trilobe NF03HG still gone.)
+- 5 reference card(s) have an asking spread over 60% of median, widest
+  rolex-124300 at 86.6% — that usually means one reference number covers
+  several distinct watches. (Was 6 cards; rolex-124300 unchanged at 86.6%.)
+
+Zero-new-message channels (6): `watchcapital`, `goldmanluxurysg`,
+`sgwatchinsider`, `HengWatch`, `kbluxury`, `watchhunts` (all no new and no
+update). `watchplayboypteltd` had 2 new this run, so it is off the zero list.
+
+Restatement: the 2026-11-10 series point now reads `1.1104`, was logged as
+`1.1077` on that run.
+
+Route drift: deployed `/api/watch-listings` matches repo. Page contract:
+`www.0xsteamboat.me/watches` has every field it needs. Both clean.
+
+Space asset `/data/watch-index.json` re-uploaded and verified: HTTP 200,
+468,182 bytes, md5 `9414ec23…` identical to source, live `meta.updated`
+2026-11-11T12:15:29+08:00, current 1.1083.
+
+Delivery: group send NOT attempted — `hermes send --list telegram` → "no
+targets found for platform 'telegram'. Configured: (none)". Report sent to
+the user's DM via `send_telegram_message`.
