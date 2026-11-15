@@ -4583,3 +4583,19 @@ Zero-new-message channels this run (8): `ChuanwatchSG`, `watchcapital`,
 `tagtimesingapore`, `watchhunts`.
 Space asset `/data/watch-index.json` re-uploaded and verified: HTTP 200,
 472,268 bytes, live `meta.updated` 2026-11-15T12:16:09+08:00, current 1.1265.
+
+Update 2026-11-15 (18:00 SGT run): unchanged on delivery. `hermes send --list
+telegram` → "no targets found for platform 'telegram'. Configured: (none)", so
+the group was skipped per instruction; report sent to the user's DM via
+`send_telegram_message`. Pipeline healthy: exit 0, 172 new messages across 14
+channels, composite `1.1306` (+0.0033, +0.29% 1d; 7d +5.80%, 30d +7.45%, 90d
++8.66%), 2 anomaly flags, route drift and page contract both clean.
+Exported 2,451 listings (2,025 priced); dropped 18,714 (18,424 expired, 290
+sold, 0 dead links). 290 sold by reply link (0 by edit), median 3d to sell.
+Dedupe collapsed 21,582 reposts → 9,647 unique watches.
+Zero-new-message channels this run (9): `ChuanwatchSG`, `pngwatchdealer`,
+`watchcapital`, `goldmanluxurysg`, `sgwatchinsider`, `HengWatch`, `kbluxury`,
+`tagtimesingapore`, `watchhunts`.
+Space asset `/data/watch-index.json` re-uploaded and verified: HTTP 200,
+472,257 bytes, source md5 `3d131038…` identical to live, live `meta.updated`
+2026-11-15T18:16:27+08:00, current 1.1306.
