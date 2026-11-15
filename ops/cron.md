@@ -4497,3 +4497,89 @@ Space asset `/data/watch-index.json` re-uploaded and verified: HTTP 200,
 Delivery: group send NOT attempted — `hermes send --list telegram` → "no
 targets found for platform 'telegram'. Configured: (none)". Report sent to
 the user's DM via `send_telegram_message`.
+
+Update 2026-11-11 (18:00 SGT run): unchanged on delivery. `hermes send --list
+telegram` → "no targets found for platform 'telegram'. Configured: (none)", so
+the group was skipped per instruction; report sent to the user's DM via
+`send_telegram_message`. Pipeline healthy: exit 0, 170 new messages across 14
+channels, composite `1.1033` (+0.0030, +0.27% 1d; 7d +0.37%, 30d +3.80%, 90d
++2.52%), 2 anomaly flags, route drift and page contract both clean.
+Exported 2,373 listings (2,044 priced); dropped 18,724 (18,439 expired, 285
+sold, 0 dead links).
+Zero-new-message channels this run (7): `watchcapital`, `goldmanluxurysg`,
+`watchplayboypteltd`, `sgwatchinsider`, `HengWatch`, `kbluxury`,
+`tagtimesingapore`.
+
+Restatement: the 2026-11-10 series point now reads `1.1003`, was logged as
+`1.1104` on the 12:00 run. The 12:00 run's own current value `1.1083` is
+likewise gone — today's series point is `1.1033`. Three consecutive runs have
+each revised the previous day's point, so the 1d change is being measured
+against a moving base; worth a look if day-over-day is read as signal.
+
+Space asset `/data/watch-index.json` re-uploaded and verified: HTTP 200,
+468,298 bytes, source md5 `acd35f78…`, live `meta.updated`
+2026-11-11T18:15:59+08:00, current 1.1033.
+
+Update 2026-11-12 (18:00 SGT run): unchanged on delivery. `hermes send --list
+telegram` → "no targets found for platform 'telegram'. Configured: (none)", so
+the group was skipped per instruction; report sent to the user's DM via
+`send_telegram_message`. Pipeline healthy: exit 0, 267 new messages across 14
+channels, composite `1.1072` (−0.0335, −2.94% 1d; 7d +1.64%, 30d +7.23%, 90d
++8.49%), 2 anomaly flags, route drift and page contract both clean.
+Exported 2,417 listings (2,063 priced); dropped 18,585 (18,302 expired, 283
+sold, 0 dead links).
+Zero-new-message channels this run (4): `goldmanluxurysg`, `sgwatchinsider`,
+`HengWatch`, `tagtimesingapore`.
+
+Space asset `/data/watch-index.json` re-uploaded and verified: HTTP 200,
+469,265 bytes, live `meta.updated` 2026-11-12T18:15:13+08:00, current 1.1072.
+
+Update 2026-11-13 (12:00 SGT run): unchanged on delivery. `hermes send --list
+telegram` → "no targets found for platform 'telegram'. Configured: (none)", so
+the group was skipped per instruction; report sent to the user's DM via
+`send_telegram_message`. Pipeline healthy: exit 0, 163 new messages across 14
+channels, composite `1.1147` (−0.0002, −0.02% 1d; 7d +1.92%, 30d +8.79%, 90d
++7.25%), 2 anomaly flags, route drift and page contract both clean.
+Exported 2,392 listings (2,043 priced); dropped 18,688 (18,422 expired, 266
+sold, 0 dead links). Dedupe collapsed 21,057 reposts → 9,543 unique watches.
+Zero-new-message channels this run (8): `watchcapital`, `goldmanluxurysg`,
+`watchplayboypteltd`, `sgwatchinsider`, `HengWatch`, `kbluxury`,
+`tagtimesingapore`, `watchhunts`.
+
+Space asset `/data/watch-index.json` re-uploaded and verified: HTTP 200,
+470,270 bytes, source md5 `8bf4b32e…`, live `meta.updated`
+2026-11-13T12:16:45+08:00, current 1.1147.
+
+Update 2026-11-14 (12:00 SGT run): unchanged on delivery. `hermes send --list
+telegram` → "no targets found for platform 'telegram'. Configured: (none)", so
+the group was skipped per instruction; report sent to the user's DM via
+`send_telegram_message`. Pipeline healthy: exit 0, 192 new messages across 14
+channels, composite `1.1285` (+0.0050, +0.45% 1d; 7d +4.12%, 30d +10.26%, 90d
++9.94%), 2 anomaly flags, route drift and page contract both clean.
+Exported 2,422 listings (2,030 priced); dropped 18,691 (18,444 expired, 247
+sold, 0 dead links). Dedupe collapsed 21,328 reposts → 9,579 unique watches.
+Zero-new-message channels this run (8): `watchcapital`, `goldmanluxurysg`,
+`watchplayboypteltd`, `sgwatchinsider`, `HengWatch`, `kbluxury`,
+`tagtimesingapore`, `watchhunts`.
+
+Space asset `/data/watch-index.json` re-uploaded and verified: HTTP 200,
+471,221 bytes, source md5 `6ae5cec4…` identical to live, live `meta.updated`
+2026-11-14T12:16:32+08:00, current 1.1285.
+
+Runner note: pipeline stdout is block-buffered when redirected (no TTY), so
+`/tmp/sg-lwix-run.log` stays at 0 bytes until the process exits. Launching via
+`nohup ... &` and polling the log worked; the run took ~6 min.
+
+Update 2026-11-15 (12:00 SGT run): unchanged on delivery. `hermes send --list
+telegram` → "no targets found for platform 'telegram'. Configured: (none)", so
+the group was skipped per instruction; report sent to the user's DM via
+`send_telegram_message`. Pipeline healthy: exit 0, 163 new messages across 14
+channels, composite `1.1265` (−0.0079, −0.70% 1d; 7d +4.25%, 30d +7.06%),
+2 anomaly flags, route drift and page contract both clean.
+Exported 2,429 listings (2,021 priced); dropped 18,700 (18,431 expired, 269
+sold, 0 dead links). 269 sold by reply link (0 by edit), median 3d to sell.
+Zero-new-message channels this run (8): `ChuanwatchSG`, `watchcapital`,
+`goldmanluxurysg`, `watchplayboypteltd`, `sgwatchinsider`, `kbluxury`,
+`tagtimesingapore`, `watchhunts`.
+Space asset `/data/watch-index.json` re-uploaded and verified: HTTP 200,
+472,268 bytes, live `meta.updated` 2026-11-15T12:16:09+08:00, current 1.1265.
