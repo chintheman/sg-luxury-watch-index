@@ -4599,3 +4599,38 @@ Zero-new-message channels this run (9): `ChuanwatchSG`, `pngwatchdealer`,
 Space asset `/data/watch-index.json` re-uploaded and verified: HTTP 200,
 472,257 bytes, source md5 `3d131038…` identical to live, live `meta.updated`
 2026-11-15T18:16:27+08:00, current 1.1306.
+
+Update 2026-11-17 (12:00 SGT run): unchanged on delivery. `hermes send --list
+telegram` → "no targets found for platform 'telegram'. Configured: (none)", so
+the group was skipped per instruction; report sent to the user's DM via
+`send_telegram_message`. Pipeline healthy: exit 0, 192 new messages across 14
+channels, composite `1.1352` (+0.0120, +1.07% 1d; 7d +2.17%, 30d +6.20%, 90d
++9.15%), 2 anomaly flags, route drift and page contract both clean. Pre-owned
+`1.0353`, NEW `1.4722`, NEW-PO spread `+0.4369`.
+Exported 2,451 listings (2,024 priced); dropped 18,628 (18,343 expired, 285
+sold, 0 dead links). 285 sold by reply link (0 by edit), median 3d to sell.
+Dedupe collapsed 21,808 reposts → 9,711 unique watches. 227 price outliers
+flagged, kept in index. References: 356 published (169 full confidence), 194
+too thin, 25 brands.
+Anomalies (2 lines, verbatim):
+- 4 published listing(s) have no resolved brand (a classified watch should
+  always resolve one — check parser/brands.py coverage). Example: '[Mint]
+  Trilobe Nuit Fantastique Leather (Brown) NF03HG Grained Havana Dial | Mar'
+  (Trilobe NF03HG gap back; count 4, was 5 on 2026-11-11 and 6 on 2026-11-10.)
+- 7 reference card(s) have an asking spread over 60% of median, widest
+  patek-philippe-5712 at 118.4% — that usually means one reference number
+  covers several distinct watches. (Card count up from 5; the widest card has
+  moved off rolex-124300 86.6% to patek-philippe-5712 118.4%, a new record.)
+Zero-new-message channels this run (8): `ChuanwatchSG`, `watchcapital`,
+`goldmanluxurysg`, `watchplayboypteltd`, `sgwatchinsider`, `HengWatch`,
+`kbluxury`, `watchhunts`.
+Space asset `/data/watch-index.json` re-uploaded and verified: HTTP 200,
+474,227 bytes, source md5 `812664ad…` identical to live, live `meta.updated`
+2026-11-17T12:15:52+08:00, current 1.1352.
+
+Restatement: the 2026-11-15 series point now reads `1.1173`, was logged as
+`1.1306` on that run (−0.0133). Also note no cron.md entry exists for
+2026-11-16 despite a series point (`1.1232`) and a full run's worth of data
+being present — same gap as 2026-11-09: the run does the work but skips the
+log write. Two known instances now, worth checking whether the 18:00
+automations are completing their reporting step.
