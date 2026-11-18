@@ -4634,3 +4634,58 @@ Restatement: the 2026-11-15 series point now reads `1.1173`, was logged as
 being present — same gap as 2026-11-09: the run does the work but skips the
 log write. Two known instances now, worth checking whether the 18:00
 automations are completing their reporting step.
+
+Update 2026-11-17 (18:00 SGT run): unchanged on delivery. `hermes send --list
+telegram` → "no targets found for platform 'telegram'. Configured: (none)", so
+the group was skipped per instruction; report sent to the user's DM via
+`send_telegram_message`. Pipeline healthy: exit 0, 215 new messages across 14
+channels, composite `1.1261` (−0.0020, −0.18% 1d; 7d +1.43%, 30d +5.31%, 90d
++8.33%), 2 anomaly flags, route drift and page contract both clean. Pre-owned
+`1.0319`, NEW `1.4753`, NEW-PO spread `+0.4434`.
+Exported 2,519 listings (2,061 priced); dropped 18,633 (18,334 expired, 299
+sold, 0 dead links). 299 sold by reply link (0 by edit), median 3d to sell.
+Dedupe collapsed 21,919 reposts → 9,756 unique watches. 227 price outliers
+flagged, kept in index. References: 358 published (170 full confidence), 195
+too thin, 26 brands.
+Anomalies (2 lines, verbatim):
+- 4 published listing(s) have no resolved brand (a classified watch should
+  always resolve one — check parser/brands.py coverage). Example: '[Mint]
+  Trilobe Nuit Fantastique Leather (Brown) NF03HG Grained Havana Dial | Mar'
+- 7 reference card(s) have an asking spread over 60% of median, widest
+  patek-philippe-5712 at 118.4% — that usually means one reference number
+  covers several distinct watches.
+Zero-new-message channels this run (6): `ChuanwatchSG`, `watchcapital`,
+`goldmanluxurysg`, `watchplayboypteltd`, `sgwatchinsider`, `HengWatch`.
+Space asset `/data/watch-index.json` re-uploaded and verified: HTTP 200,
+474,185 bytes, source md5 `ab7da13a…` identical to live, live `meta.updated`
+2026-11-17T18:16:19+08:00, current 1.1261.
+
+Restatement: the 2026-11-17 point restated from `1.1352` (logged by the 12:00
+run) to `1.1261` at 18:00 (−0.0091) as the evening round added 2,679 listings
+to the day's pool. 2026-11-16 now reads `1.1281`.
+
+Update 2026-11-18 (18:00 SGT run): unchanged on delivery. `hermes send --list
+telegram` → "no targets found for platform 'telegram'. Configured: (none)", so
+the group was skipped per instruction; report sent to the user's DM via
+`send_telegram_message`. Pipeline healthy: exit 0, 223 new messages across 14
+channels, composite `1.1238` (−0.0202, −1.77% 1d; 7d −0.46%, 30d +4.61%, 90d
++9.84%), 2 anomaly flags, route drift and page contract both clean. Pre-owned
+`1.0391`, NEW `1.4487`, NEW-PO spread `+0.4096`.
+Exported 2,625 listings (2,107 priced); dropped 18,432 (18,147 expired, 285
+sold, 0 dead links). 285 sold by reply link (0 by edit), median 3d to sell.
+Dedupe collapsed 22,416 reposts → 9,817 unique watches. 229 price outliers
+flagged, kept in index. References: 367 published (172 full confidence), 196
+too thin, 26 brands.
+Anomalies (2 lines, verbatim):
+- 3 published listing(s) have no resolved brand (a classified watch should
+  always resolve one — check parser/brands.py coverage). Example: '[New Old
+  Stock] Oct 2024 Singer Reimagined Track 1 Bold Edition Strap SR006 Blac'
+- 7 reference card(s) have an asking spread over 60% of median, widest
+  patek-philippe-5712 at 120.3% — that usually means one reference number
+  covers several distinct watches.
+Zero-new-message channels this run (7): `watchdistrictsg`, `watchcapital`,
+`goldmanluxurysg`, `watchplayboypteltd`, `sgwatchinsider`, `HengWatch`,
+`kbluxury`.
+Space asset `/data/watch-index.json` re-uploaded and verified: HTTP 200,
+475,232 bytes, live md5 `08a66f1e…` identical to source, live
+`meta.updated` 2026-11-18T18:15:37+08:00, current 1.1238.
