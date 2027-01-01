@@ -171,13 +171,17 @@ record("refs.caveat", typeof refs.caveat === "string" && refs.caveat.length > 80
 record("refs.windowDays", isNum(refs.windowDays), String(refs.windowDays),
   "the page cannot say what period the fair range covers");
 
+record("refs.dataThrough", typeof refs.dataThrough === "string" && /^\d{4}-\d{2}-\d{2}$/.test(refs.dataThrough),
+  String(refs.dataThrough),
+  "the page cannot say how new its prices are, so old prices look current");
+
 // Every field a card renders. A card makes a direct claim to a buyer, so a
 // missing field here is worse than a blank tile — it is a wrong number.
 const REQUIRED_REF = [
   "slug", "brand", "ref", "confidence", "n_recent", "n_total", "window_days",
   "median", "fair_low", "fair_high", "low", "high", "days_since_last_seen",
   "channels", "monthly", "by_year", "specs", "sales_observed", "wide_spread",
-  "grain", "variants",
+  "grain", "variants", "n_watches", "dials", "latest",
 ];
 const cards = (refs.references ?? []).slice(0, 50);
 if (cards.length === 0) {
@@ -195,6 +199,14 @@ if (cards.length === 0) {
   record("references[] fair range is coherent", incoherent.length === 0,
     incoherent.length ? `${incoherent.length} broken, e.g. ${incoherent[0].slug}` : `checked ${cards.length}`,
     "the page quotes a fair range that does not contain its own median");
+  // A dial's own price is quoted exactly like a card's, so it meets the same bar.
+  const dials = cards.flatMap((c: any) => (c.dials ?? []).map((d: any) => ({ ...d, slug: c.slug })));
+  const badDials = dials.filter((d: any) =>
+    !(typeof d.dial === "string" && isNum(d.n_watches)
+      && d.low <= d.fair_low && d.fair_low <= d.median && d.median <= d.fair_high && d.fair_high <= d.high));
+  record("references[].dials are coherent", badDials.length === 0,
+    badDials.length ? `${badDials.length} broken, e.g. ${badDials[0].slug}` : `checked ${dials.length}`,
+    "a dial colour shows a fair range that does not contain its own median");
   // Slugs are the URLs. A duplicate means two watches share one page.
   const slugs = cards.map((c: any) => c.slug);
   record("references[] slugs are unique", new Set(slugs).size === slugs.length,

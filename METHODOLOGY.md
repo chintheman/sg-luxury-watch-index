@@ -181,3 +181,30 @@ estimated, and the absence is stated rather than filled with a fallback.
 - **Channel mix is not constant.** Dealers join, go quiet, and change posting
   habits; the availability score uses a trailing ceiling to limit this, but it
   is not fully neutralised.
+
+## Price cards: one price per watch, and dials priced apart
+
+This concerns `data/references.json`, the price cards on the site. The index
+above is untouched.
+
+**What was wrong.** A card's range was built on posts. Dealers repost the same
+watch for weeks: the 20,605 posts in the 90 days to 20 November 2026 were 6,419
+different watches. A card marked full confidence on "20 recent listings" could
+be two watches, and the dealer who reposts most set the price.
+
+**The fix.** Every price on a card (median, fair range, lowest, highest, by
+month, by year) now uses one asking price per watch: the newest, grouped by
+`parser/dedupe.py`, which never merges across dealers. `n_recent` still counts
+posts and still decides whether a card is published, `n_watches` says how many
+watches are behind it. Full confidence needs 20 posts and 10 watches. Under 3
+watches there is no card.
+
+**Dials.** One reference number can hold two prices: a white 126500LN asks far
+more than a black one. When at least 5 watches state a dial and its median sits
+10% or more from the median of all the others, that dial is published in the
+card's `dials` with its own block. Everything else, including watches whose
+posts never name a dial, is published beside it as `other`. Only exact
+references are split.
+
+**Date.** `data_through` is the newest listing in the data. The page shows it,
+so a job that stops cannot leave old prices looking new.

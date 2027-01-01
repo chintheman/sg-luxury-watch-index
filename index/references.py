@@ -22,6 +22,16 @@ Two rules this module exists to enforce:
     claim about the market, and the reader needs to know how much market is
     behind it.
 
+  * A watch is counted once. Dealers repost the same watch for weeks (20,605
+    posts in the 90 days to 20 Nov 2026 were 6,419 different watches), so a
+    range built on posts is weighted by who reposts most. Every price below is
+    the newest asking price of one watch. `n_recent` still counts posts and
+    still decides what is published; `n_watches` says how many watches that is.
+
+  * One reference can hide two markets. A white-dial 126500LN asks far more
+    than a black one and both carry the same number, so dials that price apart
+    are also published separately, in `dials`.
+
 Output: data/references.json
 """
 import json
@@ -71,6 +81,21 @@ MIN_REPOSTS_PER_REF = 5
 # price would mislead exactly the reader this is built for, so the card carries
 # the warning with it rather than only tripping an ops alert.
 WIDE_SPREAD_PCT = 60.0
+
+# 20 posts can be two watches reposted ten times each. A card only reads as
+# "full" confidence when at least this many different watches are behind it.
+MIN_WATCHES_FULL = 10
+
+# Below this there is no range, only one or two dealers' asking prices.
+MIN_WATCHES_TO_PUBLISH = 3
+
+# A dial colour gets its own price when this many watches state it and its
+# middle price sits this far from the middle price of all the others.
+MIN_WATCHES_PER_DIAL = 5
+DIAL_APART_PCT = 10.0
+
+# How many of the newest asking prices a card carries.
+LATEST_SHOWN = 3
 
 
 # ── Reference families ─────────────────────────────────────────────
@@ -131,6 +156,128 @@ def _consensus(values):
     return {"value": value, "n": count, "of": len(vals)}
 
 
+# Dealers use several words for one dial colour, and some dials go by a name.
+DIAL_WORDS = {
+    "gray": "grey", "slate": "grey", "rhodium": "grey", "choco": "brown",
+    "chocolate": "brown", "olive": "green", "mop": "mother of pearl",
+}
+DIAL_NICKNAMES = {
+    "panda": "white", "reverse panda": "black", "tiffany": "turquoise",
+    "john mayer": "green", "ice blue": "ice blue", "meteorite": "meteorite",
+}
+
+
+def dial_of(listings):
+    """The dial one watch is stated to have, or None if no post says.
+
+    Takes every post of the same watch: the newest one that states a dial wins,
+    since a repost often drops detail the first post carried. A name beats a
+    colour word: "Ice Blue" and "blue dial" are different watches.
+    """
+    for L in reversed(listings):
+        a = L.get("attrs") or {}
+        named = DIAL_NICKNAMES.get((a.get("dial_nickname") or "").lower())
+        if named:
+            return named
+        colour = re.sub(r"\s+", " ", (a.get("dial_colour") or "").lower())
+        if colour:
+            return DIAL_WORDS.get(colour, colour)
+    return None
+
+
+def one_per_watch(listings, watch_of):
+    """Posts -> watches. Returns [(newest post, every post of that watch)].
+
+    `watch_of` maps a listing id to the watch it belongs to. A listing it does
+    not know stands for itself.
+    """
+    seen = {}
+    for L in sorted(listings, key=lambda r: (r["date"], r["id"])):
+        seen.setdefault(watch_of.get(L["id"], L["id"]), []).append(L)
+    return [(posts[-1], posts) for posts in seen.values()]
+
+
+def price_block(recent, history, watch_of):
+    """The prices of one thing, one asking price per watch.
+
+    `recent` is the window the fair range describes, `history` everything.
+    """
+    watches = [w for w, _ in one_per_watch(recent, watch_of)]
+    prices = sorted(w["price"] for w in watches)
+    by_month = defaultdict(list)
+    for r in history:
+        by_month[r["date"][:7]].append(r)
+    by_year = defaultdict(list)
+    for w, posts in one_per_watch(recent, watch_of):
+        stated = [(p.get("attrs") or {}).get("year") for p in posts]
+        y = next((v for v in reversed(stated) if v), None)
+        if y:
+            by_year[y].append(w["price"])
+    monthly = []
+    for m, rows in sorted(by_month.items()):
+        v = [w["price"] for w, _ in one_per_watch(rows, watch_of)]
+        if len(v) >= MIN_PER_MONTH:
+            monthly.append({"month": m, "median": int(median(v)), "n": len(v)})
+    newest = sorted(one_per_watch(recent, watch_of),
+                    key=lambda x: (x[0]["date"], x[0]["id"]), reverse=True)
+    return {
+        "n_watches": len(watches),
+        "median": int(median(prices)),
+        "fair_low": int(prices[len(prices) // 4]),
+        "fair_high": int(prices[3 * len(prices) // 4]),
+        "low": prices[0],
+        "high": prices[-1],
+        "monthly": monthly,
+        "by_year": [
+            {"year": y, "median": int(median(v)), "n": len(v)}
+            for y, v in sorted(by_year.items()) if len(v) >= MIN_PER_YEAR
+        ],
+        "latest": [
+            {"date": w["date"], "price": w["price"],
+             "year": next((v for v in reversed([(p.get("attrs") or {}).get("year") for p in posts]) if v), None)}
+            for w, posts in newest[:LATEST_SHOWN]
+        ],
+    }
+
+
+def split_dials(recent, history, watch_of):
+    """Separate price blocks for dials that price apart, or [].
+
+    A dial counts as apart when enough watches state it and its middle price is
+    DIAL_APART_PCT or more away from the middle price of every other watch.
+    Whatever is left, including watches whose posts never name a dial, is
+    published last as `other`, so no watch disappears from the count.
+    """
+    dial = {}
+    for rows in (history, recent):
+        for _, posts in one_per_watch(rows, watch_of):
+            d = dial_of(posts)
+            if d:
+                for p in posts:
+                    dial[p["id"]] = d
+    price = defaultdict(list)
+    for w, _ in one_per_watch(recent, watch_of):
+        price[dial.get(w["id"])].append(w["price"])
+    apart = []
+    for d, v in price.items():
+        rest = [p for k, ps in price.items() if k != d for p in ps]
+        if d is None or len(v) < MIN_WATCHES_PER_DIAL or len(rest) < MIN_WATCHES_PER_DIAL:
+            continue
+        if abs(median(v) - median(rest)) / median(rest) * 100 >= DIAL_APART_PCT:
+            apart.append(d)
+    if not apart:
+        return []
+    apart.sort(key=lambda d: (-len(price[d]), d))
+    out = []
+    for d in apart + [None]:
+        keep = (lambda r, d=d: dial.get(r["id"]) == d) if d else (lambda r: dial.get(r["id"]) not in apart)
+        r, h = [x for x in recent if keep(x)], [x for x in history if keep(x)]
+        if len(one_per_watch(r, watch_of)) < MIN_WATCHES_TO_PUBLISH:
+            continue
+        out.append({"dial": d or "other", **price_block(r, h, watch_of)})
+    return out if len(out) > 1 else []
+
+
 def _grain_key(L, recent_by_exact, recent_by_family, recent_by_model):
     """Most specific unit that can actually be published.
 
@@ -154,12 +301,13 @@ def _grain_key(L, recent_by_exact, recent_by_family, recent_by_model):
     return ((brand, ref), "reference") if ref else (None, None)
 
 
-def build_references():
+def build_references(today=None, write=True):
+    """Build every card. `today` ends the window; it defaults to the real today."""
     rows = load_rows()
     listings = parse_listings(rows, with_attributes=True)
     by_id = {(r["channel_handle"], r["message_id"]): r for r in rows}
 
-    today = datetime.now(SGT).date()
+    today = today or datetime.now(SGT).date()
     recent_cutoff = (today - timedelta(days=RECENT_DAYS)).isoformat()
 
     # ── Group the corpus by reference ──
@@ -232,7 +380,10 @@ def build_references():
     cuts_by_ref = defaultdict(list)
     reposts_by_ref = Counter()
     spans_by_ref = defaultdict(list)
-    for g in build_groups(list(listings.values())):
+    watch_of = {}
+    for i, g in enumerate(build_groups(list(listings.values()))):
+        for L in g:
+            watch_of[L["id"]] = i
         if len(g) < 2:
             continue
         last = g[-1]
@@ -248,6 +399,7 @@ def build_references():
     references = []
     rejected_thin = 0
     rejected_incoherent = 0
+    rejected_few_watches = 0
     for (brand, ref), recs in by_ref.items():
         recs.sort(key=lambda r: r["date"])
         recent = [r for r in recs if r["date"] >= recent_cutoff]
@@ -255,33 +407,11 @@ def build_references():
             rejected_thin += 1
             continue
 
-        prices = sorted(r["price"] for r in recent)
-        q1 = prices[len(prices) // 4]
-        q3 = prices[3 * len(prices) // 4]
-        med = median(prices)
-
-        # ── Monthly medians, thin months suppressed ──
-        by_month = defaultdict(list)
-        for r in recs:
-            by_month[r["date"][:7]].append(r["price"])
-        monthly = [
-            {"month": m, "median": int(median(v)), "n": len(v)}
-            for m, v in sorted(by_month.items()) if len(v) >= MIN_PER_MONTH
-        ]
-
-        # ── Asking price by stated year of manufacture ──
-        # The strongest within-reference driver: same reference, 2018 stock
-        # asks materially less than 2026 stock. Note `year` is dealer-stated,
-        # not a verified manufacture date.
-        by_year = defaultdict(list)
-        for r in recent:
-            y = (r.get("attrs") or {}).get("year")
-            if y:
-                by_year[y].append(r["price"])
-        years = [
-            {"year": y, "median": int(median(v)), "n": len(v)}
-            for y, v in sorted(by_year.items()) if len(v) >= MIN_PER_YEAR
-        ]
+        prices = price_block(recent, recs, watch_of)
+        if prices["n_watches"] < MIN_WATCHES_TO_PUBLISH:
+            rejected_few_watches += 1
+            continue
+        q1, q3, med = prices["fair_low"], prices["fair_high"], prices["median"]
 
         specs = {
             f: _consensus([(r.get("attrs") or {}).get(f) for r in recs])
@@ -309,23 +439,23 @@ def build_references():
             "variants": len(variants) if grain == "family"
                         else (len({r["ref"] for r in recs if r.get("ref")}) if grain == "model" else 0),
             "model": (ref if grain == "model" else (model["value"] if model else None)),
-            "confidence": "full" if len(recent) >= MIN_RECENT_FULL else "limited",
+            "confidence": ("full" if len(recent) >= MIN_RECENT_FULL
+                           and prices["n_watches"] >= MIN_WATCHES_FULL else "limited"),
             "n_recent": len(recent),
             "n_total": len(recs),
             "window_days": RECENT_DAYS,
-            "median": int(med),
-            "fair_low": int(q1),
-            "fair_high": int(q3),
+            # n_watches, median, fair_low, fair_high, low, high, monthly,
+            # by_year, latest: one asking price per watch.
+            **prices,
             "spread_pct": round((q3 - q1) / med * 100, 1) if med else None,
             "wide_spread": bool(med and (q3 - q1) / med * 100 > WIDE_SPREAD_PCT),
-            "low": prices[0],
-            "high": prices[-1],
             "first_seen": recs[0]["date"],
             "last_seen": recs[-1]["date"],
             "days_since_last_seen": (today - datetime.strptime(recs[-1]["date"], "%Y-%m-%d").date()).days,
             "channels": len({r["channel"] for r in recs}),
-            "monthly": monthly,
-            "by_year": years,
+            # Only an exact reference can be split: on a family or a model the
+            # price already varies for reasons other than the dial.
+            "dials": split_dials(recent, recs, watch_of) if grain == "reference" else [],
             "specs": {k: v for k, v in specs.items() if v},
             "time_to_sell": dist(sales) if len(sales) >= MIN_SALES_PER_REF else None,
             "sales_observed": len(sales),
@@ -389,9 +519,15 @@ def build_references():
     out = {
         "generated": datetime.now(SGT).isoformat(),
         "window_days": RECENT_DAYS,
+        # The newest listing in the data. The page dates its prices with this,
+        # so a job that stops running cannot leave old prices looking new.
+        "data_through": max((L["date"] for L in priced), default=None),
         "thresholds": {
             "full_confidence_min_recent": MIN_RECENT_FULL,
             "limited_confidence_min_recent": MIN_RECENT_LIMITED,
+            "full_confidence_min_watches": MIN_WATCHES_FULL,
+            "min_watches_to_publish": MIN_WATCHES_TO_PUBLISH,
+            "min_watches_per_dial": MIN_WATCHES_PER_DIAL,
             "min_listings_per_month": MIN_PER_MONTH,
             "min_listings_per_year": MIN_PER_YEAR,
             "min_sales_to_publish_speed": MIN_SALES_PER_REF,
@@ -402,7 +538,8 @@ def build_references():
             "These are asking prices from Singapore dealer channels, not "
             "transacted prices — no sale price is observable. The fair range is "
             f"the interquartile range of the last {RECENT_DAYS} days, so half of "
-            "current asking prices fall inside it. Coverage is concentrated: "
+            "current asking prices fall inside it. Each watch is counted once, at "
+            "its newest asking price, however often it was reposted. Coverage is concentrated: "
             "Rolex dominates because its listings cluster on a few references, "
             "while brands of similar volume spread across many and never reach "
             "a publishable sample. Where a brand encodes dial and bracelet in "
@@ -423,12 +560,16 @@ def build_references():
             "listings_with_a_reference": with_ref,
             "references_too_thin_to_publish": rejected_thin,
             "groups_dropped_as_incoherent": rejected_incoherent,
+            "references_with_too_few_watches": rejected_few_watches,
+            "split_by_dial": sum(1 for c in references if c["dials"]),
             "model_cards_dropped_as_leftovers": rejected_leftovers,
             "by_brand": dict(by_brand.most_common()),
         },
         "references": references,
     }
 
+    if not write:
+        return out
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, indent=2, default=str))
 

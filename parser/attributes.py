@@ -101,6 +101,13 @@ _DIAL_COLOUR = re.compile(
     r'chocolate|choco|aubergine|rhodium|slate|olive|turquoise|'
     r'mop|mother\s*of\s*pearl)\s*(?:dial|face)\b'
 )
+# "Dial: White" and "Dial colour - Black". Only read when the plain "white dial"
+# wording is absent, so it can add a colour but never change one.
+_DIAL_LABELLED = re.compile(
+    r'(?i)\bdial(?:\s*colou?r)?\s*[:\-]\s*(?:[a-z]+\s+){0,2}?(black|white|blue|green|silver|'
+    r'champagne|salmon|grey|gray|brown|chocolate|choco|aubergine|rhodium|slate|olive|'
+    r'turquoise|mop|mother\s*of\s*pearl)\b'
+)
 
 
 def _first_match(text, table):
@@ -147,7 +154,7 @@ def extract_attributes(text):
 
     size = _CASE_SIZE.search(t)
     nick = _NICK_RE.search(t)
-    colour = _DIAL_COLOUR.search(t)
+    colour = _DIAL_COLOUR.search(t) or _DIAL_LABELLED.search(t)
     stock = _STOCK_CODE.search(t)
 
     return {

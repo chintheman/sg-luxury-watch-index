@@ -54,7 +54,7 @@ def test_every_card_states_its_sample_size(cards):
 
 def test_confidence_tier_matches_the_sample(cards):
     for c in cards:
-        expected = "full" if c["n_recent"] >= 20 else "limited"
+        expected = "full" if c["n_recent"] >= 20 and c["n_watches"] >= 10 else "limited"
         assert c["confidence"] == expected, c["slug"]
 
 

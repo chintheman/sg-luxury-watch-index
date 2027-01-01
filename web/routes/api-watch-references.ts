@@ -26,6 +26,7 @@ export default async (c: Context) => {
       return c.json({
         generated: data.generated,
         windowDays: data.window_days,
+        dataThrough: data.data_through,
         caveat: data.caveat,
         thresholds: data.thresholds,
         reference: card,
@@ -57,6 +58,7 @@ export default async (c: Context) => {
     return c.json({
       generated: data.generated,
       windowDays: data.window_days,
+      dataThrough: data.data_through,
       caveat: data.caveat,
       thresholds: data.thresholds,
       coverage: data.coverage,
